@@ -1,13 +1,13 @@
 infra := env_var('HOME') / "ai-review-ci"
 
-# Commit gate: format Markdown and structured configuration.
+[private]
 test-commit:
     just -f {{infra}}/justfiles/docs-and-configs.just -d . test-commit
 
-# Push gate: validate tracked documentation links.
+[private]
 test-push:
     just -f {{infra}}/justfiles/docs-and-configs.just -d . test-push
 
-# CI gate: validate tracked documentation links.
+[private]
 test-ci:
     just -f {{infra}}/justfiles/docs-and-configs.just -d . test-ci
