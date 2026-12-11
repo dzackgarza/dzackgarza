@@ -1,0 +1,147 @@
+// Canonical semantic model; native exports are generated with LikeC4 1.61.1.
+specification {
+  element repository
+  element application
+  element library
+  element subsystem
+  element datastore { style { shape cylinder } }
+  element externalProcess
+  element externalService
+  element actor
+  tag owned
+  tag upstream
+  tag external
+  tag generated
+  tag build
+  tag test
+  tag legacy
+}
+
+model {
+  project = repository "GitHub profile repository" {
+    #owned
+    description "Maintains a GitHub profile README and generates two SVG statistics cards from GitHub account and repository API responses. A scheduled or manual Actions workflow regenerates the cards and commits changed assets. The other executable surface is installed development scaffolding."
+    technology "Python; GitHub CLI; SVG; GitHub Actions"
+    metadata {
+      sourcePaths ["scripts/update_profile_stats.py", ".github/workflows/profile-stats.yml"]
+      ownership "The statistics generator and workflow are repository-maintained. GitHub supplies account/repository information and profile rendering. Installed Spec Kit scripts/templates provide development tooling separately from the profile output."
+      sourceRevision "97d23d43262aee13a9ab155f485216b6f80d0d7d"
+    }
+    link https://github.com/dzackgarza/dzackgarza/blob/97d23d43262aee13a9ab155f485216b6f80d0d7d/scripts/update_profile_stats.py "scripts/update_profile_stats.py"
+    link https://github.com/dzackgarza/dzackgarza/blob/97d23d43262aee13a9ab155f485216b6f80d0d7d/.github/workflows/profile-stats.yml ".github/workflows/profile-stats.yml"
+    collection = subsystem "GitHub metadata collection" {
+      #owned
+      description "Invokes gh api, paginates the account repository list, excludes forks from stars and language aggregation, and totals GitHub language byte counts across original repositories."
+      technology "Python subprocess; JSON; Counter"
+      metadata {
+        sourcePaths ["scripts/update_profile_stats.py"]
+        entrypoints ["gh_json", "collect"]
+        ownership "Repository-maintained implementation in inspected tree"
+      }
+      link https://github.com/dzackgarza/dzackgarza/blob/97d23d43262aee13a9ab155f485216b6f80d0d7d/scripts/update_profile_stats.py "scripts/update_profile_stats.py"
+    }
+    cards = subsystem "SVG card rendering and output" {
+      #owned
+      description "Renders a common SVG shell with light/dark CSS; formats account statistics and the six largest language totals; escapes language labels and writes both selected asset paths."
+      technology "Python; SVG"
+      metadata {
+        sourcePaths ["scripts/update_profile_stats.py"]
+        entrypoints ["shell", "stats_svg", "languages_svg", "main"]
+        state "The two SVG files under assets are durable generated outputs committed by the workflow."
+        ownership "Repository-maintained implementation in inspected tree"
+      }
+      link https://github.com/dzackgarza/dzackgarza/blob/97d23d43262aee13a9ab155f485216b6f80d0d7d/scripts/update_profile_stats.py "scripts/update_profile_stats.py"
+    }
+    refresh = subsystem "Scheduled regeneration and publication" {
+      #build
+      description "Runs the generator with the Actions token, checks whether the two generated assets changed, and commits/pushes only those paths when they differ."
+      technology "GitHub Actions; Git"
+      metadata {
+        sourcePaths [".github/workflows/profile-stats.yml"]
+        ownership "Repository-maintained implementation in inspected tree"
+      }
+      link https://github.com/dzackgarza/dzackgarza/blob/97d23d43262aee13a9ab155f485216b6f80d0d7d/.github/workflows/profile-stats.yml ".github/workflows/profile-stats.yml"
+    }
+    workflow = subsystem "Installed development workflow" {
+      #upstream, #build
+      description "Contains Spec Kit feature selection, prerequisite checks, template resolution, Markdown-section replacement and plan/task initialization scripts, with command templates and review-gated workflow configuration. These support development of this repository, rather than rendering the profile."
+      technology "Bash; Python; YAML; prompt templates"
+      metadata {
+        sourcePaths [".specify/scripts/bash/common.sh", ".specify/scripts/bash/markdown_sections.py", ".specify/workflows/speckit/workflow.yml"]
+        ownership "Repository-maintained implementation in inspected tree"
+      }
+      link https://github.com/dzackgarza/dzackgarza/blob/97d23d43262aee13a9ab155f485216b6f80d0d7d/.specify/scripts/bash/common.sh ".specify/scripts/bash/common.sh"
+      link https://github.com/dzackgarza/dzackgarza/blob/97d23d43262aee13a9ab155f485216b6f80d0d7d/.specify/scripts/bash/markdown_sections.py ".specify/scripts/bash/markdown_sections.py"
+      link https://github.com/dzackgarza/dzackgarza/blob/97d23d43262aee13a9ab155f485216b6f80d0d7d/.specify/workflows/speckit/workflow.yml ".specify/workflows/speckit/workflow.yml"
+    }
+    quality = subsystem "Shared quality-check adapter" {
+      #build
+      description "Delegates commit/push/CI checks to the external docs-and-configs Just profile."
+      technology "Just"
+      metadata {
+        sourcePaths ["justfile"]
+        ownership "Repository-maintained implementation in inspected tree"
+      }
+      link https://github.com/dzackgarza/dzackgarza/blob/97d23d43262aee13a9ab155f485216b6f80d0d7d/justfile "justfile"
+    }
+  }
+  github = externalService "GitHub API and profile hosting" {
+    #external
+    description "Returns account, repository and language data; hosts the Git repository and renders its profile README/assets."
+    technology "gh api over HTTPS; Git"
+    metadata {
+      ownership "External dependency; implementation is outside this repository"
+    }
+  }
+  qc = externalProcess "Shared ai-review-ci profile" {
+    #external
+    description "Owns the actual docs-and-configs checks selected by the local recipes."
+    technology "just -f external profile"
+    metadata {
+      ownership "External dependency; implementation is outside this repository"
+    }
+  }
+  project.cards -> project.collection "Collects the values used by both cards" {
+    technology "Python call"
+    metadata { evidence ["scripts/update_profile_stats.py:main"] }
+    link https://github.com/dzackgarza/dzackgarza/blob/97d23d43262aee13a9ab155f485216b6f80d0d7d/scripts/update_profile_stats.py "scripts/update_profile_stats.py:main"
+  }
+  project.collection -> github "Reads account, paginated repositories and languages" {
+    technology "gh api"
+    metadata { evidence ["scripts/update_profile_stats.py:gh_json and collect"] }
+    link https://github.com/dzackgarza/dzackgarza/blob/97d23d43262aee13a9ab155f485216b6f80d0d7d/scripts/update_profile_stats.py "scripts/update_profile_stats.py:gh_json and collect"
+  }
+  project.refresh -> project.cards "Regenerates the tracked SVG pair" {
+    technology "python3 subprocess"
+    metadata { evidence [".github/workflows/profile-stats.yml:Regenerate profile cards"] }
+    link https://github.com/dzackgarza/dzackgarza/blob/97d23d43262aee13a9ab155f485216b6f80d0d7d/.github/workflows/profile-stats.yml ".github/workflows/profile-stats.yml:Regenerate profile cards"
+  }
+  project.refresh -> github "Commits and pushes changed output assets" {
+    technology "Git"
+    metadata { evidence [".github/workflows/profile-stats.yml:Commit changed cards"] }
+    link https://github.com/dzackgarza/dzackgarza/blob/97d23d43262aee13a9ab155f485216b6f80d0d7d/.github/workflows/profile-stats.yml ".github/workflows/profile-stats.yml:Commit changed cards"
+  }
+  project.quality -> qc "Runs shared documentation checks" {
+    technology "Just process"
+    metadata { evidence ["justfile:test-commit/test-push/test-ci"] }
+    link https://github.com/dzackgarza/dzackgarza/blob/97d23d43262aee13a9ab155f485216b6f80d0d7d/justfile "justfile:test-commit/test-push/test-ci"
+  }
+}
+
+views {
+  view index {
+    title "Repository and external boundaries"
+    include project, github, qc
+    autoLayout TopBottom
+  }
+  view subsystems of project {
+    title "Major subsystems"
+    include project.collection, project.cards, project.refresh, project.workflow, project.quality
+    autoLayout TopBottom
+  }
+  view refresh_flow {
+    title "Metadata collection and card publication"
+    include project.collection, project.cards, project.refresh, github
+    autoLayout TopBottom
+  }
+}

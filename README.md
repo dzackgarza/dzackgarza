@@ -1,5 +1,7 @@
 <h1 align="center">Hi! I'm Zack 👋</h1>
 
+[Architecture map](ARCHITECTURE.md) — implemented subsystems, source references, diagrams and machine-readable model.
+
 <h2 align="center">Postdoctoral researcher at NCTS in Taipei, working on compactifications of moduli spaces of complex algebraic surfaces.</h2>
 
 <p align="center">

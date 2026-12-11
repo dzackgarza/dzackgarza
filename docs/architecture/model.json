@@ -1,0 +1,1072 @@
+{
+  "_stage": "computed",
+  "projectId": "dzackgarza",
+  "project": {
+    "id": "dzackgarza",
+    "title": "GitHub profile repository architecture",
+    "metadata": {
+      "description": "Source-derived semantic architecture at 97d23d43262aee13a9ab155f485216b6f80d0d7d"
+    }
+  },
+  "specification": {
+    "tags": {
+      "build": {
+        "color": "tomato"
+      },
+      "external": {
+        "color": "grass"
+      },
+      "generated": {
+        "color": "blue"
+      },
+      "legacy": {
+        "color": "ruby"
+      },
+      "owned": {
+        "color": "orange"
+      },
+      "test": {
+        "color": "indigo"
+      },
+      "upstream": {
+        "color": "pink"
+      }
+    },
+    "elements": {
+      "repository": {
+        "style": {}
+      },
+      "application": {
+        "style": {}
+      },
+      "library": {
+        "style": {}
+      },
+      "subsystem": {
+        "style": {}
+      },
+      "datastore": {
+        "style": {
+          "shape": "cylinder"
+        }
+      },
+      "externalProcess": {
+        "style": {}
+      },
+      "externalService": {
+        "style": {}
+      },
+      "actor": {
+        "style": {}
+      }
+    },
+    "relationships": {},
+    "deployments": {},
+    "metadataKeys": [
+      "entrypoints",
+      "evidence",
+      "ownership",
+      "sourcePaths",
+      "sourceRevision",
+      "state"
+    ],
+    "customColors": {}
+  },
+  "elements": {
+    "project": {
+      "metadata": {
+        "sourcePaths": [
+          "scripts/update_profile_stats.py",
+          ".github/workflows/profile-stats.yml"
+        ],
+        "ownership": "The statistics generator and workflow are repository-maintained. GitHub supplies account/repository information and profile rendering. Installed Spec Kit scripts/templates provide development tooling separately from the profile output.",
+        "sourceRevision": "97d23d43262aee13a9ab155f485216b6f80d0d7d"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/dzackgarza/blob/97d23d43262aee13a9ab155f485216b6f80d0d7d/scripts/update_profile_stats.py",
+          "title": "scripts/update_profile_stats.py"
+        },
+        {
+          "url": "https://github.com/dzackgarza/dzackgarza/blob/97d23d43262aee13a9ab155f485216b6f80d0d7d/.github/workflows/profile-stats.yml",
+          "title": ".github/workflows/profile-stats.yml"
+        }
+      ],
+      "tags": [
+        "owned"
+      ],
+      "technology": "Python; GitHub CLI; SVG; GitHub Actions",
+      "description": {
+        "txt": "Maintains a GitHub profile README and generates two SVG statistics cards from GitHub account and repository API responses. A scheduled or manual Actions workflow regenerates the cards and commits changed assets. The other executable surface is installed development scaffolding."
+      },
+      "title": "GitHub profile repository",
+      "kind": "repository",
+      "id": "project"
+    },
+    "github": {
+      "metadata": {
+        "ownership": "External dependency; implementation is outside this repository"
+      },
+      "style": {},
+      "tags": [
+        "external"
+      ],
+      "technology": "gh api over HTTPS; Git",
+      "description": {
+        "txt": "Returns account, repository and language data; hosts the Git repository and renders its profile README/assets."
+      },
+      "title": "GitHub API and profile hosting",
+      "kind": "externalService",
+      "id": "github"
+    },
+    "qc": {
+      "metadata": {
+        "ownership": "External dependency; implementation is outside this repository"
+      },
+      "style": {},
+      "tags": [
+        "external"
+      ],
+      "technology": "just -f external profile",
+      "description": {
+        "txt": "Owns the actual docs-and-configs checks selected by the local recipes."
+      },
+      "title": "Shared ai-review-ci profile",
+      "kind": "externalProcess",
+      "id": "qc"
+    },
+    "project.collection": {
+      "metadata": {
+        "sourcePaths": "scripts/update_profile_stats.py",
+        "entrypoints": [
+          "gh_json",
+          "collect"
+        ],
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/dzackgarza/blob/97d23d43262aee13a9ab155f485216b6f80d0d7d/scripts/update_profile_stats.py",
+          "title": "scripts/update_profile_stats.py"
+        }
+      ],
+      "tags": [
+        "owned"
+      ],
+      "technology": "Python subprocess; JSON; Counter",
+      "description": {
+        "txt": "Invokes gh api, paginates the account repository list, excludes forks from stars and language aggregation, and totals GitHub language byte counts across original repositories."
+      },
+      "title": "GitHub metadata collection",
+      "kind": "subsystem",
+      "id": "project.collection"
+    },
+    "project.cards": {
+      "metadata": {
+        "sourcePaths": "scripts/update_profile_stats.py",
+        "entrypoints": [
+          "shell",
+          "stats_svg",
+          "languages_svg",
+          "main"
+        ],
+        "state": "The two SVG files under assets are durable generated outputs committed by the workflow.",
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/dzackgarza/blob/97d23d43262aee13a9ab155f485216b6f80d0d7d/scripts/update_profile_stats.py",
+          "title": "scripts/update_profile_stats.py"
+        }
+      ],
+      "tags": [
+        "owned"
+      ],
+      "technology": "Python; SVG",
+      "description": {
+        "txt": "Renders a common SVG shell with light/dark CSS; formats account statistics and the six largest language totals; escapes language labels and writes both selected asset paths."
+      },
+      "title": "SVG card rendering and output",
+      "kind": "subsystem",
+      "id": "project.cards"
+    },
+    "project.refresh": {
+      "metadata": {
+        "sourcePaths": ".github/workflows/profile-stats.yml",
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/dzackgarza/blob/97d23d43262aee13a9ab155f485216b6f80d0d7d/.github/workflows/profile-stats.yml",
+          "title": ".github/workflows/profile-stats.yml"
+        }
+      ],
+      "tags": [
+        "build"
+      ],
+      "technology": "GitHub Actions; Git",
+      "description": {
+        "txt": "Runs the generator with the Actions token, checks whether the two generated assets changed, and commits/pushes only those paths when they differ."
+      },
+      "title": "Scheduled regeneration and publication",
+      "kind": "subsystem",
+      "id": "project.refresh"
+    },
+    "project.workflow": {
+      "metadata": {
+        "sourcePaths": [
+          ".specify/scripts/bash/common.sh",
+          ".specify/scripts/bash/markdown_sections.py",
+          ".specify/workflows/speckit/workflow.yml"
+        ],
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/dzackgarza/blob/97d23d43262aee13a9ab155f485216b6f80d0d7d/.specify/scripts/bash/common.sh",
+          "title": ".specify/scripts/bash/common.sh"
+        },
+        {
+          "url": "https://github.com/dzackgarza/dzackgarza/blob/97d23d43262aee13a9ab155f485216b6f80d0d7d/.specify/scripts/bash/markdown_sections.py",
+          "title": ".specify/scripts/bash/markdown_sections.py"
+        },
+        {
+          "url": "https://github.com/dzackgarza/dzackgarza/blob/97d23d43262aee13a9ab155f485216b6f80d0d7d/.specify/workflows/speckit/workflow.yml",
+          "title": ".specify/workflows/speckit/workflow.yml"
+        }
+      ],
+      "tags": [
+        "build",
+        "upstream"
+      ],
+      "technology": "Bash; Python; YAML; prompt templates",
+      "description": {
+        "txt": "Contains Spec Kit feature selection, prerequisite checks, template resolution, Markdown-section replacement and plan/task initialization scripts, with command templates and review-gated workflow configuration. These support development of this repository, rather than rendering the profile."
+      },
+      "title": "Installed development workflow",
+      "kind": "subsystem",
+      "id": "project.workflow"
+    },
+    "project.quality": {
+      "metadata": {
+        "sourcePaths": "justfile",
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/dzackgarza/blob/97d23d43262aee13a9ab155f485216b6f80d0d7d/justfile",
+          "title": "justfile"
+        }
+      ],
+      "tags": [
+        "build"
+      ],
+      "technology": "Just",
+      "description": {
+        "txt": "Delegates commit/push/CI checks to the external docs-and-configs Just profile."
+      },
+      "title": "Shared quality-check adapter",
+      "kind": "subsystem",
+      "id": "project.quality"
+    }
+  },
+  "relations": {
+    "1hhi9m4": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/dzackgarza/blob/97d23d43262aee13a9ab155f485216b6f80d0d7d/scripts/update_profile_stats.py",
+          "title": "scripts/update_profile_stats.py:main"
+        }
+      ],
+      "metadata": {
+        "evidence": "scripts/update_profile_stats.py:main"
+      },
+      "technology": "Python call",
+      "source": {
+        "model": "project.cards"
+      },
+      "target": {
+        "model": "project.collection"
+      },
+      "id": "1hhi9m4",
+      "title": "Collects the values used by both cards"
+    },
+    "1j6p1n6": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/dzackgarza/blob/97d23d43262aee13a9ab155f485216b6f80d0d7d/scripts/update_profile_stats.py",
+          "title": "scripts/update_profile_stats.py:gh_json and collect"
+        }
+      ],
+      "metadata": {
+        "evidence": "scripts/update_profile_stats.py:gh_json and collect"
+      },
+      "technology": "gh api",
+      "source": {
+        "model": "project.collection"
+      },
+      "target": {
+        "model": "github"
+      },
+      "id": "1j6p1n6",
+      "title": "Reads account, paginated repositories and languages"
+    },
+    "hpg6qp": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/dzackgarza/blob/97d23d43262aee13a9ab155f485216b6f80d0d7d/.github/workflows/profile-stats.yml",
+          "title": ".github/workflows/profile-stats.yml:Regenerate profile cards"
+        }
+      ],
+      "metadata": {
+        "evidence": ".github/workflows/profile-stats.yml:Regenerate profile cards"
+      },
+      "technology": "python3 subprocess",
+      "source": {
+        "model": "project.refresh"
+      },
+      "target": {
+        "model": "project.cards"
+      },
+      "id": "hpg6qp",
+      "title": "Regenerates the tracked SVG pair"
+    },
+    "1dxujf": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/dzackgarza/blob/97d23d43262aee13a9ab155f485216b6f80d0d7d/.github/workflows/profile-stats.yml",
+          "title": ".github/workflows/profile-stats.yml:Commit changed cards"
+        }
+      ],
+      "metadata": {
+        "evidence": ".github/workflows/profile-stats.yml:Commit changed cards"
+      },
+      "technology": "Git",
+      "source": {
+        "model": "project.refresh"
+      },
+      "target": {
+        "model": "github"
+      },
+      "id": "1dxujf",
+      "title": "Commits and pushes changed output assets"
+    },
+    "ejf4cd": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/dzackgarza/blob/97d23d43262aee13a9ab155f485216b6f80d0d7d/justfile",
+          "title": "justfile:test-commit/test-push/test-ci"
+        }
+      ],
+      "metadata": {
+        "evidence": "justfile:test-commit/test-push/test-ci"
+      },
+      "technology": "Just process",
+      "source": {
+        "model": "project.quality"
+      },
+      "target": {
+        "model": "qc"
+      },
+      "id": "ejf4cd",
+      "title": "Runs shared documentation checks"
+    }
+  },
+  "globals": {
+    "predicates": {},
+    "dynamicPredicates": {},
+    "styles": {}
+  },
+  "views": {
+    "index": {
+      "_type": "element",
+      "tags": null,
+      "links": null,
+      "_stage": "computed",
+      "sourcePath": "model.c4",
+      "description": null,
+      "title": "Repository and external boundaries",
+      "id": "index",
+      "autoLayout": {
+        "direction": "TB"
+      },
+      "edges": [
+        {
+          "id": "1te46be",
+          "parent": null,
+          "source": "project",
+          "target": "github",
+          "label": "[...]",
+          "relations": [
+            "1j6p1n6",
+            "1dxujf"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "41sjd9",
+          "parent": null,
+          "source": "project",
+          "target": "qc",
+          "label": "Runs shared documentation checks",
+          "relations": [
+            "ejf4cd"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal",
+          "technology": "Just process"
+        }
+      ],
+      "nodes": [
+        {
+          "id": "project",
+          "parent": null,
+          "level": 0,
+          "children": [],
+          "inEdges": [],
+          "outEdges": [
+            "1te46be",
+            "41sjd9"
+          ],
+          "title": "GitHub profile repository",
+          "modelRef": "project",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Maintains a GitHub profile README and generates two SVG statistics cards from GitHub account and repository API responses. A scheduled or manual Actions workflow regenerates the cards and commits changed assets. The other executable surface is installed development scaffolding."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": [
+              "scripts/update_profile_stats.py",
+              ".github/workflows/profile-stats.yml"
+            ],
+            "ownership": "The statistics generator and workflow are repository-maintained. GitHub supplies account/repository information and profile rendering. Installed Spec Kit scripts/templates provide development tooling separately from the profile output.",
+            "sourceRevision": "97d23d43262aee13a9ab155f485216b6f80d0d7d"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/dzackgarza/blob/97d23d43262aee13a9ab155f485216b6f80d0d7d/scripts/update_profile_stats.py",
+              "title": "scripts/update_profile_stats.py"
+            },
+            {
+              "url": "https://github.com/dzackgarza/dzackgarza/blob/97d23d43262aee13a9ab155f485216b6f80d0d7d/.github/workflows/profile-stats.yml",
+              "title": ".github/workflows/profile-stats.yml"
+            }
+          ],
+          "technology": "Python; GitHub CLI; SVG; GitHub Actions",
+          "kind": "repository",
+          "navigateTo": "subsystems"
+        },
+        {
+          "id": "github",
+          "parent": null,
+          "level": 0,
+          "children": [],
+          "inEdges": [
+            "1te46be"
+          ],
+          "outEdges": [],
+          "title": "GitHub API and profile hosting",
+          "modelRef": "github",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Returns account, repository and language data; hosts the Git repository and renders its profile README/assets."
+          },
+          "tags": [
+            "external"
+          ],
+          "metadata": {
+            "ownership": "External dependency; implementation is outside this repository"
+          },
+          "technology": "gh api over HTTPS; Git",
+          "kind": "externalService"
+        },
+        {
+          "id": "qc",
+          "parent": null,
+          "level": 0,
+          "children": [],
+          "inEdges": [
+            "41sjd9"
+          ],
+          "outEdges": [],
+          "title": "Shared ai-review-ci profile",
+          "modelRef": "qc",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Owns the actual docs-and-configs checks selected by the local recipes."
+          },
+          "tags": [
+            "external"
+          ],
+          "metadata": {
+            "ownership": "External dependency; implementation is outside this repository"
+          },
+          "technology": "just -f external profile",
+          "kind": "externalProcess"
+        }
+      ],
+      "hash": "mnzZEdEs3MRsbGZpspxSPz9WWXdNwF7Nbg6PDGGduT8"
+    },
+    "subsystems": {
+      "_type": "element",
+      "tags": null,
+      "links": null,
+      "viewOf": "project",
+      "_stage": "computed",
+      "sourcePath": "model.c4",
+      "description": null,
+      "title": "Major subsystems",
+      "id": "subsystems",
+      "autoLayout": {
+        "direction": "TB"
+      },
+      "edges": [
+        {
+          "id": "1opvhi3",
+          "parent": null,
+          "source": "project.cards",
+          "target": "project.collection",
+          "label": "Collects the values used by both cards",
+          "relations": [
+            "1hhi9m4"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal",
+          "technology": "Python call"
+        },
+        {
+          "id": "1wdh3ow",
+          "parent": null,
+          "source": "project.refresh",
+          "target": "project.cards",
+          "label": "Regenerates the tracked SVG pair",
+          "relations": [
+            "hpg6qp"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal",
+          "technology": "python3 subprocess"
+        }
+      ],
+      "nodes": [
+        {
+          "id": "project.refresh",
+          "parent": null,
+          "level": 0,
+          "children": [],
+          "inEdges": [],
+          "outEdges": [
+            "1wdh3ow"
+          ],
+          "title": "Scheduled regeneration and publication",
+          "modelRef": "project.refresh",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Runs the generator with the Actions token, checks whether the two generated assets changed, and commits/pushes only those paths when they differ."
+          },
+          "tags": [
+            "build"
+          ],
+          "metadata": {
+            "sourcePaths": ".github/workflows/profile-stats.yml",
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/dzackgarza/blob/97d23d43262aee13a9ab155f485216b6f80d0d7d/.github/workflows/profile-stats.yml",
+              "title": ".github/workflows/profile-stats.yml"
+            }
+          ],
+          "technology": "GitHub Actions; Git",
+          "kind": "subsystem"
+        },
+        {
+          "id": "project.cards",
+          "parent": null,
+          "level": 0,
+          "children": [],
+          "inEdges": [
+            "1wdh3ow"
+          ],
+          "outEdges": [
+            "1opvhi3"
+          ],
+          "title": "SVG card rendering and output",
+          "modelRef": "project.cards",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Renders a common SVG shell with light/dark CSS; formats account statistics and the six largest language totals; escapes language labels and writes both selected asset paths."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": "scripts/update_profile_stats.py",
+            "entrypoints": [
+              "shell",
+              "stats_svg",
+              "languages_svg",
+              "main"
+            ],
+            "state": "The two SVG files under assets are durable generated outputs committed by the workflow.",
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/dzackgarza/blob/97d23d43262aee13a9ab155f485216b6f80d0d7d/scripts/update_profile_stats.py",
+              "title": "scripts/update_profile_stats.py"
+            }
+          ],
+          "technology": "Python; SVG",
+          "kind": "subsystem"
+        },
+        {
+          "id": "project.collection",
+          "parent": null,
+          "level": 0,
+          "children": [],
+          "inEdges": [
+            "1opvhi3"
+          ],
+          "outEdges": [],
+          "title": "GitHub metadata collection",
+          "modelRef": "project.collection",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Invokes gh api, paginates the account repository list, excludes forks from stars and language aggregation, and totals GitHub language byte counts across original repositories."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": "scripts/update_profile_stats.py",
+            "entrypoints": [
+              "gh_json",
+              "collect"
+            ],
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/dzackgarza/blob/97d23d43262aee13a9ab155f485216b6f80d0d7d/scripts/update_profile_stats.py",
+              "title": "scripts/update_profile_stats.py"
+            }
+          ],
+          "technology": "Python subprocess; JSON; Counter",
+          "kind": "subsystem"
+        },
+        {
+          "id": "project.workflow",
+          "parent": null,
+          "level": 0,
+          "children": [],
+          "inEdges": [],
+          "outEdges": [],
+          "title": "Installed development workflow",
+          "modelRef": "project.workflow",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Contains Spec Kit feature selection, prerequisite checks, template resolution, Markdown-section replacement and plan/task initialization scripts, with command templates and review-gated workflow configuration. These support development of this repository, rather than rendering the profile."
+          },
+          "tags": [
+            "build",
+            "upstream"
+          ],
+          "metadata": {
+            "sourcePaths": [
+              ".specify/scripts/bash/common.sh",
+              ".specify/scripts/bash/markdown_sections.py",
+              ".specify/workflows/speckit/workflow.yml"
+            ],
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/dzackgarza/blob/97d23d43262aee13a9ab155f485216b6f80d0d7d/.specify/scripts/bash/common.sh",
+              "title": ".specify/scripts/bash/common.sh"
+            },
+            {
+              "url": "https://github.com/dzackgarza/dzackgarza/blob/97d23d43262aee13a9ab155f485216b6f80d0d7d/.specify/scripts/bash/markdown_sections.py",
+              "title": ".specify/scripts/bash/markdown_sections.py"
+            },
+            {
+              "url": "https://github.com/dzackgarza/dzackgarza/blob/97d23d43262aee13a9ab155f485216b6f80d0d7d/.specify/workflows/speckit/workflow.yml",
+              "title": ".specify/workflows/speckit/workflow.yml"
+            }
+          ],
+          "technology": "Bash; Python; YAML; prompt templates",
+          "kind": "subsystem"
+        },
+        {
+          "id": "project.quality",
+          "parent": null,
+          "level": 0,
+          "children": [],
+          "inEdges": [],
+          "outEdges": [],
+          "title": "Shared quality-check adapter",
+          "modelRef": "project.quality",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Delegates commit/push/CI checks to the external docs-and-configs Just profile."
+          },
+          "tags": [
+            "build"
+          ],
+          "metadata": {
+            "sourcePaths": "justfile",
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/dzackgarza/blob/97d23d43262aee13a9ab155f485216b6f80d0d7d/justfile",
+              "title": "justfile"
+            }
+          ],
+          "technology": "Just",
+          "kind": "subsystem"
+        }
+      ],
+      "hash": "exBxmPXGnIdBZx1ULFVQtf8QWejNSM7QT4VsQaUSza0"
+    },
+    "refresh_flow": {
+      "_type": "element",
+      "tags": null,
+      "links": null,
+      "_stage": "computed",
+      "sourcePath": "model.c4",
+      "description": null,
+      "title": "Metadata collection and card publication",
+      "id": "refresh_flow",
+      "autoLayout": {
+        "direction": "TB"
+      },
+      "edges": [
+        {
+          "id": "1opvhi3",
+          "parent": "project",
+          "source": "project.cards",
+          "target": "project.collection",
+          "label": "Collects the values used by both cards",
+          "relations": [
+            "1hhi9m4"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal",
+          "technology": "Python call"
+        },
+        {
+          "id": "1wdh3ow",
+          "parent": "project",
+          "source": "project.refresh",
+          "target": "project.cards",
+          "label": "Regenerates the tracked SVG pair",
+          "relations": [
+            "hpg6qp"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal",
+          "technology": "python3 subprocess"
+        },
+        {
+          "id": "1cea9he",
+          "parent": null,
+          "source": "project.collection",
+          "target": "github",
+          "label": "Reads account, paginated repositories and languages",
+          "relations": [
+            "1j6p1n6"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal",
+          "technology": "gh api"
+        },
+        {
+          "id": "b9uetl",
+          "parent": null,
+          "source": "project.refresh",
+          "target": "github",
+          "label": "Commits and pushes changed output assets",
+          "relations": [
+            "1dxujf"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal",
+          "technology": "Git"
+        }
+      ],
+      "nodes": [
+        {
+          "id": "project",
+          "parent": null,
+          "level": 0,
+          "children": [
+            "project.refresh",
+            "project.cards",
+            "project.collection"
+          ],
+          "inEdges": [],
+          "outEdges": [
+            "1cea9he",
+            "b9uetl"
+          ],
+          "title": "GitHub profile repository",
+          "modelRef": "project",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Maintains a GitHub profile README and generates two SVG statistics cards from GitHub account and repository API responses. A scheduled or manual Actions workflow regenerates the cards and commits changed assets. The other executable surface is installed development scaffolding."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": [
+              "scripts/update_profile_stats.py",
+              ".github/workflows/profile-stats.yml"
+            ],
+            "ownership": "The statistics generator and workflow are repository-maintained. GitHub supplies account/repository information and profile rendering. Installed Spec Kit scripts/templates provide development tooling separately from the profile output.",
+            "sourceRevision": "97d23d43262aee13a9ab155f485216b6f80d0d7d"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/dzackgarza/blob/97d23d43262aee13a9ab155f485216b6f80d0d7d/scripts/update_profile_stats.py",
+              "title": "scripts/update_profile_stats.py"
+            },
+            {
+              "url": "https://github.com/dzackgarza/dzackgarza/blob/97d23d43262aee13a9ab155f485216b6f80d0d7d/.github/workflows/profile-stats.yml",
+              "title": ".github/workflows/profile-stats.yml"
+            }
+          ],
+          "technology": "Python; GitHub CLI; SVG; GitHub Actions",
+          "kind": "repository",
+          "depth": 1,
+          "navigateTo": "subsystems"
+        },
+        {
+          "id": "project.refresh",
+          "parent": "project",
+          "level": 1,
+          "children": [],
+          "inEdges": [],
+          "outEdges": [
+            "1wdh3ow",
+            "b9uetl"
+          ],
+          "title": "Scheduled regeneration and publication",
+          "modelRef": "project.refresh",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Runs the generator with the Actions token, checks whether the two generated assets changed, and commits/pushes only those paths when they differ."
+          },
+          "tags": [
+            "build"
+          ],
+          "metadata": {
+            "sourcePaths": ".github/workflows/profile-stats.yml",
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/dzackgarza/blob/97d23d43262aee13a9ab155f485216b6f80d0d7d/.github/workflows/profile-stats.yml",
+              "title": ".github/workflows/profile-stats.yml"
+            }
+          ],
+          "technology": "GitHub Actions; Git",
+          "kind": "subsystem"
+        },
+        {
+          "id": "project.cards",
+          "parent": "project",
+          "level": 1,
+          "children": [],
+          "inEdges": [
+            "1wdh3ow"
+          ],
+          "outEdges": [
+            "1opvhi3"
+          ],
+          "title": "SVG card rendering and output",
+          "modelRef": "project.cards",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Renders a common SVG shell with light/dark CSS; formats account statistics and the six largest language totals; escapes language labels and writes both selected asset paths."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": "scripts/update_profile_stats.py",
+            "entrypoints": [
+              "shell",
+              "stats_svg",
+              "languages_svg",
+              "main"
+            ],
+            "state": "The two SVG files under assets are durable generated outputs committed by the workflow.",
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/dzackgarza/blob/97d23d43262aee13a9ab155f485216b6f80d0d7d/scripts/update_profile_stats.py",
+              "title": "scripts/update_profile_stats.py"
+            }
+          ],
+          "technology": "Python; SVG",
+          "kind": "subsystem"
+        },
+        {
+          "id": "project.collection",
+          "parent": "project",
+          "level": 1,
+          "children": [],
+          "inEdges": [
+            "1opvhi3"
+          ],
+          "outEdges": [
+            "1cea9he"
+          ],
+          "title": "GitHub metadata collection",
+          "modelRef": "project.collection",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Invokes gh api, paginates the account repository list, excludes forks from stars and language aggregation, and totals GitHub language byte counts across original repositories."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": "scripts/update_profile_stats.py",
+            "entrypoints": [
+              "gh_json",
+              "collect"
+            ],
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/dzackgarza/blob/97d23d43262aee13a9ab155f485216b6f80d0d7d/scripts/update_profile_stats.py",
+              "title": "scripts/update_profile_stats.py"
+            }
+          ],
+          "technology": "Python subprocess; JSON; Counter",
+          "kind": "subsystem"
+        },
+        {
+          "id": "github",
+          "parent": null,
+          "level": 0,
+          "children": [],
+          "inEdges": [
+            "1cea9he",
+            "b9uetl"
+          ],
+          "outEdges": [],
+          "title": "GitHub API and profile hosting",
+          "modelRef": "github",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Returns account, repository and language data; hosts the Git repository and renders its profile README/assets."
+          },
+          "tags": [
+            "external"
+          ],
+          "metadata": {
+            "ownership": "External dependency; implementation is outside this repository"
+          },
+          "technology": "gh api over HTTPS; Git",
+          "kind": "externalService"
+        }
+      ],
+      "hash": "3y2qT5l2PMPCfB1W8AilyyR8sZ8Q4DA-9_9ozOws6rk"
+    }
+  },
+  "deployments": {
+    "elements": {},
+    "relations": {}
+  },
+  "imports": {},
+  "manualLayouts": {}
+}
